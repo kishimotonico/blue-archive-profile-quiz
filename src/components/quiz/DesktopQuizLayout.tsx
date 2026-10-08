@@ -64,6 +64,7 @@ function DesktopQuizLayout({
             animateReveal={round.status === "playing"}
             layout="desktop"
             identifyingIndex={identifyingIndex}
+            animateIdentifying={justAnswered}
             justRevealedRef={justRevealedHintRef}
           />
         </div>

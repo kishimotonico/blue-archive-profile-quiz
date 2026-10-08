@@ -109,6 +109,7 @@ function MobileQuizLayout({
               animateReveal={round.status === "playing"}
               layout="mobile"
               identifyingIndex={identifyingIndex}
+              animateIdentifying={justAnswered}
               justRevealedRef={justRevealedHintRef}
             />
             <MobilePortraitCard

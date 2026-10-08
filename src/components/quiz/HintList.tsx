@@ -13,6 +13,8 @@ interface HintListProps {
   layout: "desktop" | "mobile";
   /** 回答後に印を付けるヒントの index。回答前は null */
   identifyingIndex?: number | null;
+  /** 印をピント合わせの動きで出すか。その画面で回答した直後だけ true */
+  animateIdentifying?: boolean;
   /** 直近に開示したカード。呼び出し側が scrollIntoView するために渡す */
   justRevealedRef?: RefObject<HTMLDivElement | null>;
 }
@@ -24,6 +26,7 @@ function HintList({
   animateReveal,
   layout,
   identifyingIndex = null,
+  animateIdentifying = false,
   justRevealedRef,
 }: HintListProps) {
   const isMobileLayout = layout === "mobile";
@@ -47,6 +50,7 @@ function HintList({
           revealedAfterAnswer={index >= playerRevealedCount && index < visibleCount}
           justRevealed={animateReveal && index === visibleCount - 1}
           identifying={index === identifyingIndex}
+          animateIdentifying={animateIdentifying}
         />
       ))}
       {/* md 以上は2列なので、開示済みが奇数枚のときは最後の行の空きを埋める見切れカードを1枚多く出す */}

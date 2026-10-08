@@ -10,6 +10,8 @@ interface HintCardProps {
   revealedAfterAnswer?: boolean;
   /** 回答後に、このヒントで答えが決まったことを透かしで示す */
   identifying?: boolean;
+  /** 透かしをピント合わせの動きで出すか。その画面で回答した直後だけ true にし、再表示では動かさない */
+  animateIdentifying?: boolean;
   className?: string;
   /** 呼び出し側が scrollIntoView するために渡す */
   ref?: Ref<HTMLDivElement>;
@@ -21,6 +23,7 @@ function HintCard({
   justRevealed = false,
   revealedAfterAnswer = false,
   identifying = false,
+  animateIdentifying = false,
   className = "",
   ref,
 }: HintCardProps) {
@@ -45,13 +48,17 @@ function HintCard({
         {revealed ? hint.value : "\u3000"}
         {revealedAfterAnswer && <span className="sr-only">（回答後に開示）</span>}
       </span>
-      {/* 動きは付けず、値と同じ opacity のフェードだけで出す。値に重なっても読めるよう薄くしている */}
+      {/* 値に重なっても読めるよう薄くしている。動かさないときは値と同じフェードで出す */}
       {identifying && (
         <>
           <LocateFixed
             aria-hidden
             strokeWidth={1.75}
-            className="pointer-events-none absolute -right-1.5 -bottom-2.5 size-16 text-ba-blue opacity-[0.16] transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0"
+            className={`pointer-events-none absolute -right-1.5 -bottom-2.5 size-16 text-ba-blue opacity-[0.16] ${
+              animateIdentifying
+                ? "ba-lock-focus"
+                : "transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0"
+            }`}
           />
           <span className="sr-only">このヒントで答えが決まる</span>
         </>

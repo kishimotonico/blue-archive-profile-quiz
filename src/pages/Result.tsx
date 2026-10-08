@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import Button from "../components/common/Button";
@@ -44,12 +44,15 @@ function ResultContent({ results, masterKey }: ResultState) {
   const studentMap = new Map(allStudents.map((s) => [s.id, s]));
 
   // 保存形式を変えないよう、バッジは問題を作り直して求める
-  const questions = createQuestionSet(allStudents, masterKey, results.length);
-  const badges = results.map((r, i) =>
-    getQuestionOutcome(r) === "correct"
-      ? getAnswerBadge(allStudents, questions[i], r.usedHintCount)
-      : null,
-  );
+  // 吹き出しの開閉のたびに全問の候補を数え直さないようにする
+  const badges = useMemo(() => {
+    const questions = createQuestionSet(allStudents, masterKey, results.length);
+    return results.map((r, i) =>
+      getQuestionOutcome(r) === "correct"
+        ? getAnswerBadge(allStudents, questions[i], r.usedHintCount)
+        : null,
+    );
+  }, [allStudents, masterKey, results]);
 
   const totalQuestions = results.length;
   const { totalScore, correctCount, maxScore: maxPossibleScore } = summarizeResults(results);
@@ -237,7 +240,8 @@ function Result() {
   const navigate = useNavigate();
   const state = location.state as ResultState | null;
 
-  if (!state?.results) {
+  // masterKey がないのはデプロイ前に開いた画面の再読み込みだけなので、結果がないのと同じに扱う
+  if (!state?.results || !state.masterKey) {
     return (
       <div className="min-h-[calc(100dvh-var(--header-height))]">
         <div className="container mx-auto px-4 py-8">

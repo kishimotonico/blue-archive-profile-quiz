@@ -85,7 +85,8 @@ body {
   }
 
   /* 外の円と線が寄ってから中心の点が入る2段階で、答えが決まったことを示す。
-     薄い透かしなので濃くするのはピントが合う間だけで、最後は HintCard の素の opacity（0.16）に戻す */
+     薄い透かしなので濃くするのはピントが合う間だけで、最後は HintCard の素の opacity（0.16）に戻す。
+     lucide の LocateFixed が外の円 → 中心の点の順に circle を描く前提で、:first-of-type / :last-of-type で選ぶ */
   .ba-lock-focus {
     animation: ba-lock-glow 1s ease-out 0.35s both;
   }

@@ -161,4 +161,22 @@ describe("HintList - 特定マーク", () => {
 
     expect(screen.queryByText("このヒントで答えが決まる")).toBeNull();
   });
+
+  it("回答した直後だけピント合わせの動きを付ける", () => {
+    const renderList = (animateIdentifying: boolean) =>
+      render(
+        <HintList
+          hints={manyHints}
+          visibleCount={4}
+          playerRevealedCount={1}
+          animateReveal={false}
+          layout="desktop"
+          identifyingIndex={1}
+          animateIdentifying={animateIdentifying}
+        />,
+      );
+
+    expect(renderList(true).container.querySelector(".ba-lock-focus")).not.toBeNull();
+    expect(renderList(false).container.querySelector(".ba-lock-focus")).toBeNull();
+  });
 });

@@ -68,19 +68,14 @@ const results: QuestionResult[] = [
   result({ usedHintCount: 1, correct: false, score: 0, userAnswer: null }), // パスもなし
 ];
 
-const renderResult = async () => {
+const defaultState = { results, masterKey: { version: 2, baseDate: "2026-05-01", seed: 1 } };
+
+const renderResult = async (state: unknown = defaultState) => {
   const store = createStore();
   await act(async () => {
     render(
       <Provider store={store}>
-        <MemoryRouter
-          initialEntries={[
-            {
-              pathname: "/result",
-              state: { results, masterKey: { version: 2, baseDate: "2026-05-01", seed: 1 } },
-            },
-          ]}
-        >
+        <MemoryRouter initialEntries={[{ pathname: "/result", state }]}>
           <Suspense fallback={null}>
             <Result />
           </Suspense>
@@ -129,5 +124,13 @@ describe("Result - Perfect / Lucky の印", () => {
 
     fireEvent.click(second);
     expect(bubbleOf(second).className).toContain("invisible");
+  });
+});
+
+describe("Result - 受け取った state", () => {
+  it("masterKey のない古い形の state は、結果がないものとして扱う", async () => {
+    await renderResult({ results });
+
+    expect(screen.getByText("結果データがありません")).toBeTruthy();
   });
 });

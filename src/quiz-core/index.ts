@@ -18,6 +18,9 @@ export type { StudentEntry } from "./students";
 
 export { createQuestion, createQuestionSet } from "./quiz";
 
+export { getAnswerBadge, getCandidateCounts, getIdentifyingHintIndex } from "./candidates";
+export type { AnswerBadge } from "./candidates";
+
 export {
   getDailyDate,
   getTimeUntilNextReset,

@@ -1,12 +1,21 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
 import Button from "../components/common/Button";
-import { getScoreRank, getQuestionOutcome, summarizeResults } from "../quiz-core";
-import type { QuestionResult, QuestionOutcome } from "../quiz-core";
+import AnswerBadgeMark from "../components/quiz/AnswerBadgeMark";
+import {
+  createQuestionSet,
+  getAnswerBadge,
+  getScoreRank,
+  getQuestionOutcome,
+  summarizeResults,
+} from "../quiz-core";
+import type { QuestionResult, QuestionOutcome, QuizKey } from "../quiz-core";
 import { allStudentsAtom } from "../store/students";
 
 interface ResultState {
   results: QuestionResult[];
+  masterKey: QuizKey;
 }
 
 function outcomeLabel(outcome: QuestionOutcome): string {
@@ -25,11 +34,22 @@ function hintCountLabel(count: number): string {
   return `${count}/10`;
 }
 
-function ResultContent({ results }: { results: QuestionResult[] }) {
+function ResultContent({ results, masterKey }: ResultState) {
   const allStudents = useAtomValue(allStudentsAtom);
   const navigate = useNavigate();
+  // 吹き出しをタップで開く印は常に1つ。キーは置き場所ごとに分け、同じ問題の別の表示と連動させない
+  const [openBadgeId, setOpenBadgeId] = useState<string | null>(null);
+  const toggleBadge = (id: string) => setOpenBadgeId((current) => (current === id ? null : id));
 
   const studentMap = new Map(allStudents.map((s) => [s.id, s]));
+
+  // 保存形式を変えないよう、バッジは問題を作り直して求める
+  const questions = createQuestionSet(allStudents, masterKey, results.length);
+  const badges = results.map((r, i) =>
+    getQuestionOutcome(r) === "correct"
+      ? getAnswerBadge(allStudents, questions[i], r.usedHintCount)
+      : null,
+  );
 
   const totalQuestions = results.length;
   const { totalScore, correctCount, maxScore: maxPossibleScore } = summarizeResults(results);
@@ -55,11 +75,20 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {results.map((r, index) => {
                 const outcome = getQuestionOutcome(r);
+                const badge = badges[index];
                 return (
                   <div
                     key={index}
-                    className={`p-3 rounded-lg text-center ${outcomeClass(outcome)}`}
+                    className={`relative p-3 rounded-lg text-center ${outcomeClass(outcome)}`}
                   >
+                    {badge && (
+                      <AnswerBadgeMark
+                        badge={badge}
+                        placement="tile"
+                        open={openBadgeId === `tile-${index}`}
+                        onToggle={() => toggleBadge(`tile-${index}`)}
+                      />
+                    )}
                     <div className="text-xs">Q{index + 1}</div>
                     <div className="font-bold text-lg tabular-nums">
                       {r.score}
@@ -75,7 +104,8 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
           <div className="bg-white border border-ba-border rounded-2xl p-6 mb-6">
             <h2 className="font-display text-lg font-black text-ba-navy mb-4">詳細</h2>
 
-            <div className="hidden md:block overflow-x-auto">
+            {/* 吹き出しは印の上に開く。overflow で切られないよう上に余白を取り、h2 の mb と相殺する */}
+            <div className="hidden md:block overflow-x-auto pt-4 -mt-4">
               <table className="w-full text-sm text-left">
                 <thead>
                   <tr className="border-b border-ba-border text-ba-ink-soft">
@@ -91,6 +121,7 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
                   {results.map((r, index) => {
                     const outcome = getQuestionOutcome(r);
                     const student = studentMap.get(r.studentId);
+                    const badge = badges[index];
                     return (
                       <tr key={index} className="border-b border-ba-border/60 last:border-0">
                         <td className="py-3 pr-4 text-ba-ink-soft">{index + 1}</td>
@@ -112,10 +143,23 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
                         </td>
                         <td className="py-3 pr-4 text-ba-ink-soft">{r.userAnswer ?? "—"}</td>
                         <td className="py-3">
-                          <span className="font-bold text-ba-navy tabular-nums">{r.score}点</span>
-                          <span className="ml-1 text-xs text-ba-ink-soft">
-                            {getScoreRank(r.score)}
-                          </span>
+                          {/* 印の有無で点数とランクが動かないよう、印の枠は常に置く */}
+                          <div className="flex items-center">
+                            <span className="font-bold text-ba-navy tabular-nums">{r.score}点</span>
+                            <span className="ml-1 w-6 text-xs text-ba-ink-soft">
+                              {getScoreRank(r.score)}
+                            </span>
+                            <span className="inline-flex size-5 shrink-0">
+                              {badge && (
+                                <AnswerBadgeMark
+                                  badge={badge}
+                                  placement="inline"
+                                  open={openBadgeId === `row-${index}`}
+                                  onToggle={() => toggleBadge(`row-${index}`)}
+                                />
+                              )}
+                            </span>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -128,6 +172,7 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
               {results.map((r, index) => {
                 const outcome = getQuestionOutcome(r);
                 const student = studentMap.get(r.studentId);
+                const badge = badges[index];
                 return (
                   <div key={index} className="border border-ba-border rounded-lg p-3">
                     <div className="flex items-center justify-between mb-2">
@@ -148,9 +193,19 @@ function ResultContent({ results }: { results: QuestionResult[] }) {
                       <dt className="text-ba-ink-soft">あなたの回答</dt>
                       <dd className="text-ba-navy">{r.userAnswer ?? "—"}</dd>
                       <dt className="text-ba-ink-soft">得点</dt>
-                      <dd className="text-ba-navy">
-                        <span className="font-bold tabular-nums">{r.score}点</span>{" "}
-                        <span className="text-ba-ink-soft">{getScoreRank(r.score)}</span>
+                      <dd className="flex items-center text-ba-navy">
+                        <span className="font-bold tabular-nums">{r.score}点</span>
+                        <span className="ml-1 w-6 text-ba-ink-soft">{getScoreRank(r.score)}</span>
+                        <span className="inline-flex size-5 shrink-0">
+                          {badge && (
+                            <AnswerBadgeMark
+                              badge={badge}
+                              placement="inline"
+                              open={openBadgeId === `card-${index}`}
+                              onToggle={() => toggleBadge(`card-${index}`)}
+                            />
+                          )}
+                        </span>
                       </dd>
                     </dl>
                   </div>
@@ -195,7 +250,7 @@ function Result() {
     );
   }
 
-  return <ResultContent results={state.results} />;
+  return <ResultContent results={state.results} masterKey={state.masterKey} />;
 }
 
 export default Result;

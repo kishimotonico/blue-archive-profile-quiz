@@ -128,3 +128,37 @@ describe("HintList - 回答後に開いたヒント", () => {
     expect(screen.queryByText("（回答後に開示）")).toBeNull();
   });
 });
+
+describe("HintList - 特定マーク", () => {
+  it("identifyingIndex のカードにだけ注記を付ける", () => {
+    render(
+      <HintList
+        hints={manyHints}
+        visibleCount={4}
+        playerRevealedCount={1}
+        animateReveal={false}
+        layout="desktop"
+        identifyingIndex={1}
+      />,
+    );
+
+    const notes = screen.getAllByText("このヒントで答えが決まる");
+    expect(notes).toHaveLength(1);
+    expect(screen.getByText("部活").parentElement?.contains(notes[0])).toBe(true);
+  });
+
+  it("identifyingIndex が null なら出さない", () => {
+    render(
+      <HintList
+        hints={manyHints}
+        visibleCount={4}
+        playerRevealedCount={1}
+        animateReveal={false}
+        layout="desktop"
+        identifyingIndex={null}
+      />,
+    );
+
+    expect(screen.queryByText("このヒントで答えが決まる")).toBeNull();
+  });
+});

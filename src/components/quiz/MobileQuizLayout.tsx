@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { getPlayerRevealedHintCount, getRoundView, type RoundState } from "../../quiz-core";
+import { useIdentifyingHintIndex } from "../../hooks/useIdentifyingHintIndex";
 import Button from "../common/Button";
 import HintList from "./HintList";
 import MobilePortraitCard from "./MobilePortraitCard";
@@ -49,6 +50,7 @@ function MobileQuizLayout({
   const portraitRef = useRef<HTMLDivElement>(null);
   const justRevealedHintRef = useRef<HTMLDivElement>(null);
 
+  const identifyingIndex = useIdentifyingHintIndex(round);
   const { student, answered, correct, portraitState, visibleHintCount, nextStep } =
     getRoundView(round);
 
@@ -106,6 +108,7 @@ function MobileQuizLayout({
               playerRevealedCount={getPlayerRevealedHintCount(round)}
               animateReveal={round.status === "playing"}
               layout="mobile"
+              identifyingIndex={identifyingIndex}
               justRevealedRef={justRevealedHintRef}
             />
             <MobilePortraitCard

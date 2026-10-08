@@ -1,3 +1,4 @@
+import { LocateFixed } from "lucide-react";
 import type { Ref } from "react";
 import type { Hint } from "../../quiz-core";
 
@@ -7,6 +8,8 @@ interface HintCardProps {
   justRevealed?: boolean;
   /** 回答後に開いたヒント。値は出すが、面は自分で開いたカード（白）と区別して未開示のまま */
   revealedAfterAnswer?: boolean;
+  /** 回答後に、このヒントで答えが決まったことを透かしで示す */
+  identifying?: boolean;
   className?: string;
   /** 呼び出し側が scrollIntoView するために渡す */
   ref?: Ref<HTMLDivElement>;
@@ -17,6 +20,7 @@ function HintCard({
   revealed,
   justRevealed = false,
   revealedAfterAnswer = false,
+  identifying = false,
   className = "",
   ref,
 }: HintCardProps) {
@@ -41,6 +45,17 @@ function HintCard({
         {revealed ? hint.value : "\u3000"}
         {revealedAfterAnswer && <span className="sr-only">（回答後に開示）</span>}
       </span>
+      {/* 動きは付けず、値と同じ opacity のフェードだけで出す。値に重なっても読めるよう薄くしている */}
+      {identifying && (
+        <>
+          <LocateFixed
+            aria-hidden
+            strokeWidth={1.75}
+            className="pointer-events-none absolute -right-1.5 -bottom-2.5 size-16 text-ba-blue opacity-[0.16] transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0"
+          />
+          <span className="sr-only">このヒントで答えが決まる</span>
+        </>
+      )}
     </div>
   );
 }

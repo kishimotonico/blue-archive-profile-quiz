@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { getPlayerRevealedHintCount, getRoundView } from "../../quiz-core";
+import { useIdentifyingHintIndex } from "../../hooks/useIdentifyingHintIndex";
 import Button from "../common/Button";
 import HintList from "./HintList";
 import QuizPlayArea from "./QuizPlayArea";
@@ -22,6 +23,7 @@ function DesktopQuizLayout({
 }: QuizLayoutProps) {
   const justRevealedHintRef = useRef<HTMLDivElement>(null);
 
+  const identifyingIndex = useIdentifyingHintIndex(round);
   const { student, answered, correct, portraitState, visibleHintCount, nextStep } =
     getRoundView(round);
 
@@ -61,6 +63,7 @@ function DesktopQuizLayout({
             playerRevealedCount={getPlayerRevealedHintCount(round)}
             animateReveal={round.status === "playing"}
             layout="desktop"
+            identifyingIndex={identifyingIndex}
             justRevealedRef={justRevealedHintRef}
           />
         </div>

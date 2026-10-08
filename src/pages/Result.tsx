@@ -84,7 +84,10 @@ function ResultContent({ results, masterKey }: ResultState) {
                     {badge && (
                       <AnswerBadgeMark
                         badge={badge}
-                        placement="tile"
+                        placement={{
+                          type: "tile",
+                          leftmost: { base: index % 3 === 0, sm: index % 5 === 0 },
+                        }}
                         open={openBadgeId === `tile-${index}`}
                         onToggle={() => toggleBadge(`tile-${index}`)}
                       />
@@ -153,7 +156,7 @@ function ResultContent({ results, masterKey }: ResultState) {
                               {badge && (
                                 <AnswerBadgeMark
                                   badge={badge}
-                                  placement="inline"
+                                  placement={{ type: "inline" }}
                                   open={openBadgeId === `row-${index}`}
                                   onToggle={() => toggleBadge(`row-${index}`)}
                                 />
@@ -200,7 +203,7 @@ function ResultContent({ results, masterKey }: ResultState) {
                           {badge && (
                             <AnswerBadgeMark
                               badge={badge}
-                              placement="inline"
+                              placement={{ type: "inline" }}
                               open={openBadgeId === `card-${index}`}
                               onToggle={() => toggleBadge(`card-${index}`)}
                             />

@@ -105,7 +105,8 @@ describe("Result - Perfect / Lucky の印", () => {
     await renderResult();
 
     expect(screen.getAllByText("Perfect").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("最少のヒント数で正解！ かんぺき～").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("最少のヒント数で正解！").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("かんぺき～").length).toBeGreaterThan(0);
     expect(screen.getAllByText("候補がまだ2人いるうちに正解！").length).toBeGreaterThan(0);
   });
 

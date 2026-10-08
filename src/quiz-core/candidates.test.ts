@@ -93,8 +93,17 @@ describe("getAnswerBadge", () => {
     expect(getAnswerBadge([a, c], makeQuestion(), 3)).toBeNull();
   });
 
-  it("立ち絵の段階はヒント全部として扱う", () => {
-    expect(getAnswerBadge(students, makeQuestion(), 4)).toEqual({
+  it("ヒントで1人に決まった後、立ち絵まで開いて正解したら null", () => {
+    expect(getAnswerBadge(students, makeQuestion(), 4)).toBeNull();
+  });
+
+  it("ヒントでは1人に決まらないとき、立ち絵で正解すれば perfect", () => {
+    const twin = makeStudent("twin");
+    expect(getAnswerBadge([a, twin], makeQuestion(), 3)).toEqual({
+      kind: "lucky",
+      candidateCount: 2,
+    });
+    expect(getAnswerBadge([a, twin], makeQuestion(), 4)).toEqual({
       kind: "perfect",
       candidateCount: 1,
     });

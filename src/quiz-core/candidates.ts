@@ -35,12 +35,13 @@ export function getAnswerBadge(
   question: QuizQuestion,
   usedHintCount: number,
 ): AnswerBadge | null {
-  const counts = getCandidateCounts(students, question);
-  // 立ち絵の段階は「ヒント全部」として扱う
-  const n = Math.min(usedHintCount, question.hints.length);
-  const candidateCount = counts[n - 1];
+  // 立ち絵は最後のヒントとして扱い、見れば必ず1人に決まる
+  const counts = [...getCandidateCounts(students, question), 1];
+  const candidateCount = counts[usedHintCount - 1];
 
   if (candidateCount >= 2) return { kind: "lucky", candidateCount };
-  if (n === findIdentifyingIndex(counts) + 1) return { kind: "perfect", candidateCount: 1 };
+  if (usedHintCount === findIdentifyingIndex(counts) + 1) {
+    return { kind: "perfect", candidateCount: 1 };
+  }
   return null;
 }

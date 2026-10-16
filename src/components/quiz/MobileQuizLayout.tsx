@@ -1,7 +1,11 @@
 import { useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { getPlayerRevealedHintCount, getRoundView, type RoundState } from "../../quiz-core";
-import { useIdentifyingHintIndex } from "../../hooks/useIdentifyingHintIndex";
+import {
+  getPlayerRevealedHintCount,
+  getRoundView,
+  type AnswerBadge,
+  type RoundState,
+} from "../../quiz-core";
 import Button from "../common/Button";
 import HintList from "./HintList";
 import MobilePortraitCard from "./MobilePortraitCard";
@@ -13,16 +17,23 @@ import type { AfterAnswer, QuizLayoutProps } from "./quizLayoutTypes";
 interface RevealedFaceProps {
   round: RoundState;
   afterAnswer: AfterAnswer;
+  answerBadge: AnswerBadge | null;
   justAnswered: boolean;
   primaryButtonRef: RefObject<HTMLButtonElement | null>;
 }
 
 // 回答前の操作エリア（ボタン1段＋入力欄1段）と高さを揃えるため、要約の高さと gap を入力欄に合わせる
-function RevealedFace({ round, afterAnswer, justAnswered, primaryButtonRef }: RevealedFaceProps) {
+function RevealedFace({
+  round,
+  afterAnswer,
+  answerBadge,
+  justAnswered,
+  primaryButtonRef,
+}: RevealedFaceProps) {
   return (
     <div className="min-w-0 flex flex-col items-stretch gap-3">
       <div className="flex h-[52px] min-w-0 items-center">
-        <RoundResultSummary round={round} justAnswered={justAnswered} />
+        <RoundResultSummary round={round} justAnswered={justAnswered} answerBadge={answerBadge} />
       </div>
       <Button
         ref={primaryButtonRef}
@@ -43,6 +54,8 @@ function MobileQuizLayout({
   actions,
   answer,
   afterAnswer,
+  identifyingHintIndex,
+  answerBadge,
   justAnswered,
   focusHintOnStart,
   primaryButtonRef,
@@ -50,7 +63,6 @@ function MobileQuizLayout({
   const portraitRef = useRef<HTMLDivElement>(null);
   const justRevealedHintRef = useRef<HTMLDivElement>(null);
 
-  const identifyingIndex = useIdentifyingHintIndex(round);
   const { student, answered, correct, portraitState, visibleHintCount, nextStep } =
     getRoundView(round);
 
@@ -108,7 +120,7 @@ function MobileQuizLayout({
               playerRevealedCount={getPlayerRevealedHintCount(round)}
               animateReveal={round.status === "playing"}
               layout="mobile"
-              identifyingIndex={identifyingIndex}
+              identifyingIndex={identifyingHintIndex}
               animateIdentifying={justAnswered}
               justRevealedRef={justRevealedHintRef}
             />
@@ -132,6 +144,7 @@ function MobileQuizLayout({
           <RevealedFace
             round={round}
             afterAnswer={afterAnswer}
+            answerBadge={answerBadge}
             justAnswered={justAnswered}
             primaryButtonRef={primaryButtonRef}
           />

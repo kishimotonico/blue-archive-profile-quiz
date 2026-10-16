@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAtomValue } from "jotai";
+import { useAnswerBadge } from "../hooks/useAnswerBadge";
 import { useDailyQuiz } from "../hooks/useDailyQuiz";
 import { getTimeUntilNextReset, formatTimeUntilNextReset, getScoreRank } from "../quiz-core";
-import type { QuestionResult } from "../quiz-core";
+import type { AnswerBadge, QuestionResult } from "../quiz-core";
 import { dailyStatsAtom } from "../store/daily";
 import Button from "../components/common/Button";
 import Modal from "../components/common/Modal";
 import HaloRingGauge from "../components/common/HaloRingGauge";
+import AnswerBadgeChip from "../components/quiz/AnswerBadgeChip";
+import { getAnswerBadgeCopy } from "../components/quiz/answerBadgeCopy";
 import QuizScreen from "../components/quiz/QuizScreen";
 import RankDistribution from "../components/quiz/RankDistribution";
 
@@ -26,11 +29,13 @@ function Stat({ label, value, unit }: { label: string; value: number; unit: stri
 function ResultModalBody({
   result,
   studentName,
+  answerBadge,
   onPlayMore,
   onClose,
 }: {
   result: QuestionResult;
   studentName: string;
+  answerBadge: AnswerBadge | null;
   onPlayMore: () => void;
   onClose: () => void;
 }) {
@@ -59,9 +64,18 @@ function ResultModalBody({
       <p className="font-display text-xl font-black text-ba-navy mb-2">{studentName}</p>
 
       {/* ランクは点数の補足なので、点数（ゲージ中央）より目立たせない */}
-      <span className="inline-block rounded-full border border-ba-border px-2.5 py-0.5 text-sm text-ba-ink-soft mb-3">
-        ランク {getScoreRank(result.score)}
-      </span>
+      <div className="inline-flex items-center justify-center gap-2 mb-3">
+        <span className="rounded-full border border-ba-border px-2.5 py-0.5 text-sm text-ba-ink-soft">
+          ランク {getScoreRank(result.score)}
+        </span>
+        {answerBadge && <AnswerBadgeChip badge={answerBadge} />}
+      </div>
+      {/* チップが同じ文言を読み上げ用に持っているので、二重に読まれないよう外す */}
+      {answerBadge && (
+        <p aria-hidden className="-mt-1 mb-3 text-xs text-ba-ink-soft">
+          {getAnswerBadgeCopy(answerBadge).lines.join(" ")}
+        </p>
+      )}
 
       <p className="text-sm text-ba-ink-soft mb-4">
         次の問題まで: {formatTimeUntilNextReset(getTimeUntilNextReset())}
@@ -100,6 +114,7 @@ function DailyQuiz() {
 
   const { round } = view;
   const result = round.status === "answered" ? round.result : null;
+  const answerBadge = useAnswerBadge(round);
 
   const completedStatus = view.completedOnLoad && (
     <div className="flex flex-col items-end gap-1">
@@ -140,6 +155,7 @@ function DailyQuiz() {
           <ResultModalBody
             result={result}
             studentName={round.question.student.fullName}
+            answerBadge={answerBadge}
             onPlayMore={() => navigate("/regular")}
             onClose={() => setShowResultModal(false)}
           />

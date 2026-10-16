@@ -176,7 +176,7 @@ describe("HintList - 特定マーク", () => {
         />,
       );
 
-    expect(renderList(true).container.querySelector(".ba-lock-focus")).not.toBeNull();
+    expect(renderList(true).container.querySelectorAll(".ba-lock-focus")).toHaveLength(1);
     expect(renderList(false).container.querySelector(".ba-lock-focus")).toBeNull();
   });
 });

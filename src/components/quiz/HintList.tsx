@@ -49,8 +49,9 @@ function HintList({
           revealed={index < visibleCount}
           revealedAfterAnswer={index >= playerRevealedCount && index < visibleCount}
           justRevealed={animateReveal && index === visibleCount - 1}
-          identifying={index === identifyingIndex}
-          animateIdentifying={animateIdentifying}
+          identifyMark={
+            index === identifyingIndex ? (animateIdentifying ? "focus" : "fade") : undefined
+          }
         />
       ))}
       {/* md 以上は2列なので、開示済みが奇数枚のときは最後の行の空きを埋める見切れカードを1枚多く出す */}

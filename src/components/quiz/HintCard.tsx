@@ -8,10 +8,11 @@ interface HintCardProps {
   justRevealed?: boolean;
   /** 回答後に開いたヒント。値は出すが、面は自分で開いたカード（白）と区別して未開示のまま */
   revealedAfterAnswer?: boolean;
-  /** 回答後に、このヒントで答えが決まったことを透かしで示す */
-  identifying?: boolean;
-  /** 透かしをピント合わせの動きで出すか。その画面で回答した直後だけ true にし、再表示では動かさない */
-  animateIdentifying?: boolean;
+  /**
+   * 回答後に、このヒントで答えが決まったことを透かしで示す。未指定は印なし。
+   * "focus" はピント合わせの動きで出す（その画面で回答した直後だけ）。"fade" は値と同じフェードで出し、再表示では動かさない
+   */
+  identifyMark?: "focus" | "fade";
   className?: string;
   /** 呼び出し側が scrollIntoView するために渡す */
   ref?: Ref<HTMLDivElement>;
@@ -22,8 +23,7 @@ function HintCard({
   revealed,
   justRevealed = false,
   revealedAfterAnswer = false,
-  identifying = false,
-  animateIdentifying = false,
+  identifyMark,
   className = "",
   ref,
 }: HintCardProps) {
@@ -49,13 +49,13 @@ function HintCard({
         {revealedAfterAnswer && <span className="sr-only">（回答後に開示）</span>}
       </span>
       {/* 値に重なっても読めるよう薄くしている。動かさないときは値と同じフェードで出す */}
-      {identifying && (
+      {identifyMark && (
         <>
           <LocateFixed
             aria-hidden
             strokeWidth={1.75}
             className={`pointer-events-none absolute -right-1.5 -bottom-2.5 size-16 text-ba-blue opacity-[0.16] ${
-              animateIdentifying
+              identifyMark === "focus"
                 ? "ba-lock-focus"
                 : "transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0"
             }`}

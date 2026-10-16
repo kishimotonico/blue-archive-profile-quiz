@@ -78,6 +78,8 @@ function renderLayout(
       actions={{ reveal: vi.fn(), giveUp: vi.fn() }}
       answer={options.answer ?? noopAnswer}
       afterAnswer={afterAnswer}
+      identifyingHintIndex={null}
+      answerBadge={null}
       justAnswered={false}
       focusHintOnStart
       primaryButtonRef={primaryButtonRef}
@@ -103,6 +105,8 @@ function renderStatefulLayout(initialRound: RoundState, afterAnswer: AfterAnswer
         }}
         answer={noopAnswer}
         afterAnswer={afterAnswer}
+        identifyingHintIndex={null}
+        answerBadge={null}
         justAnswered={false}
         focusHintOnStart
         primaryButtonRef={primaryButtonRef}

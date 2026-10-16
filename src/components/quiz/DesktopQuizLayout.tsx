@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { getPlayerRevealedHintCount, getRoundView } from "../../quiz-core";
-import { useIdentifyingHintIndex } from "../../hooks/useIdentifyingHintIndex";
 import Button from "../common/Button";
 import HintList from "./HintList";
 import QuizPlayArea from "./QuizPlayArea";
@@ -17,13 +16,14 @@ function DesktopQuizLayout({
   actions,
   answer,
   afterAnswer,
+  identifyingHintIndex,
+  answerBadge,
   justAnswered,
   focusHintOnStart,
   primaryButtonRef,
 }: QuizLayoutProps) {
   const justRevealedHintRef = useRef<HTMLDivElement>(null);
 
-  const identifyingIndex = useIdentifyingHintIndex(round);
   const { student, answered, correct, portraitState, visibleHintCount, nextStep } =
     getRoundView(round);
 
@@ -63,7 +63,7 @@ function DesktopQuizLayout({
             playerRevealedCount={getPlayerRevealedHintCount(round)}
             animateReveal={round.status === "playing"}
             layout="desktop"
-            identifyingIndex={identifyingIndex}
+            identifyingIndex={identifyingHintIndex}
             animateIdentifying={justAnswered}
             justRevealedRef={justRevealedHintRef}
           />
@@ -83,7 +83,11 @@ function DesktopQuizLayout({
           <div
             className={`col-start-1 row-start-1 flex min-w-0 flex-col justify-center ${answered ? "" : "invisible"}`}
           >
-            <RoundResultSummary round={round} justAnswered={justAnswered} />
+            <RoundResultSummary
+              round={round}
+              justAnswered={justAnswered}
+              answerBadge={answerBadge}
+            />
             <div className="mt-3 w-full">
               <Button
                 ref={primaryButtonRef}

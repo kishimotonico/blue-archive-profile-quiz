@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, act, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, act, fireEvent, within } from "@testing-library/react";
 import { Provider, createStore } from "jotai";
 import { BrowserRouter } from "react-router-dom";
 import { Suspense } from "react";
@@ -51,6 +51,8 @@ vi.mock("../quiz-core", async (importOriginal) => {
     getDailyDate: vi.fn().mockReturnValue("2026-04-21"),
     createDailyQuestion: vi.fn().mockReturnValue(mockQuestion),
     createQuestion: vi.fn().mockReturnValue(mockQuestion),
+    // モックの問題は生徒のプロフィールと一致せず候補数が数えられないため、印の判定そのものは固定する
+    getAnswerBadge: vi.fn().mockReturnValue({ kind: "perfect" }),
   };
 });
 
@@ -162,6 +164,39 @@ describe("DailyQuiz - 再マウント時の状態復元", () => {
     expect(screen.getByText("ランク SS")).toBeTruthy();
 
     expect(store.get(dailyHistoryAtom).records).toHaveLength(1);
+  });
+
+  it("結果モーダルに正解の仕方の印と説明を出す", async () => {
+    const history: DailyHistory = {
+      schemaVersion: 1,
+      records: [
+        {
+          key: PROGRESS_KEY,
+          result: {
+            studentId: "s1",
+            usedHintCount: 1,
+            correct: true,
+            userAnswer: "タロウ",
+            score: 10,
+          },
+          playedAt: 1234567890,
+        },
+      ],
+    };
+    const store = createStore();
+    store.set(dailyHistoryAtom, history);
+
+    await renderDailyQuiz(store);
+    await waitFor(() => {
+      expect(screen.getByText("完了済み")).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "結果を見る" }));
+
+    const dialog = screen.getByRole("dialog", { name: "今日のクイズの結果" });
+    expect(within(dialog).getByText("Perfect")).toBeTruthy();
+    expect(
+      within(dialog).getByText("1人に絞れた瞬間に正解！ かんぺき～", { selector: "p" }),
+    ).toBeTruthy();
   });
 
   it("localStorage が空なら新規プレイで revealedHintCount=1 から始まる", async () => {

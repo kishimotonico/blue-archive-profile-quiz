@@ -42,8 +42,9 @@ const { students, questions } = vi.hoisted(() => {
   };
 });
 
-vi.mock("../quiz-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../quiz-core")>();
+// 印は quiz-core の内部で ./quiz から問題を作り直すので、index ではなくそのモジュールを差し替える
+vi.mock("../quiz-core/quiz", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../quiz-core/quiz")>();
   return { ...actual, createQuestionSet: vi.fn().mockReturnValue(questions) };
 });
 
@@ -62,7 +63,7 @@ const result = (overrides: Partial<QuestionResult>): QuestionResult => ({
 });
 
 const results: QuestionResult[] = [
-  result({ usedHintCount: 1 }), // lucky（候補2人）
+  result({ usedHintCount: 1 }), // brilliant（候補2人）
   result({ usedHintCount: 3 }), // perfect
   result({ usedHintCount: 1, correct: false, score: 0, userAnswer: "x" }), // 誤答はバッジなし
   result({ usedHintCount: 1, correct: false, score: 0, userAnswer: null }), // パスもなし
@@ -85,14 +86,14 @@ const renderResult = async (state: unknown = defaultState) => {
   });
 };
 
-const LUCKY_LABEL = "Lucky 候補がまだ2人いるうちに正解！";
-const PERFECT_LABEL = "Perfect 最少のヒント数で正解！ かんぺき～";
+const BRILLIANT_LABEL = "Brilliant 候補が2人いるうちに勝負して正解！";
+const PERFECT_LABEL = "Perfect 1人に絞れた瞬間に正解！ かんぺき～";
 
-describe("Result - Perfect / Lucky の印", () => {
+describe("Result - Perfect / Brilliant の印", () => {
   it("正解した問題にだけ、タイル・表・カードの3か所へ印を出す", async () => {
     await renderResult();
 
-    expect(screen.getAllByRole("button", { name: LUCKY_LABEL })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: BRILLIANT_LABEL })).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: PERFECT_LABEL })).toHaveLength(3);
   });
 
@@ -100,15 +101,16 @@ describe("Result - Perfect / Lucky の印", () => {
     await renderResult();
 
     expect(screen.getAllByText("Perfect").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("最少のヒント数で正解！").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1人に絞れた瞬間に正解！").length).toBeGreaterThan(0);
     expect(screen.getAllByText("かんぺき～").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("候補がまだ2人いるうちに正解！").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Brilliant").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("候補が2人いるうちに勝負して正解！").length).toBeGreaterThan(0);
   });
 
   it("タップで開いた印は1つだけで、もう一度押すか別の印を押すと切り替わる", async () => {
     await renderResult();
     const [first, second] = [
-      screen.getAllByRole("button", { name: LUCKY_LABEL })[0],
+      screen.getAllByRole("button", { name: BRILLIANT_LABEL })[0],
       screen.getAllByRole("button", { name: PERFECT_LABEL })[0],
     ];
     const bubbleOf = (button: HTMLElement) =>

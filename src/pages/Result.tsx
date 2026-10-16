@@ -4,10 +4,9 @@ import { useAtomValue } from "jotai";
 import Button from "../components/common/Button";
 import AnswerBadgeMark from "../components/quiz/AnswerBadgeMark";
 import {
-  createQuestionSet,
-  getAnswerBadge,
-  getScoreRank,
   getQuestionOutcome,
+  getQuestionSetAnswerBadges,
+  getScoreRank,
   summarizeResults,
 } from "../quiz-core";
 import type { QuestionResult, QuestionOutcome, QuizKey } from "../quiz-core";
@@ -34,6 +33,10 @@ function hintCountLabel(count: number): string {
   return `${count}/10`;
 }
 
+// 左端の列の判定に使うので、タイルのグリッドの className（grid-cols-3 sm:grid-cols-5）と一致させる。
+// Tailwind はクラス名を静的に解析するため、className 側は定数から組み立てずリテラルで書く
+const TILE_COLUMNS = { base: 3, sm: 5 } as const;
+
 function ResultContent({ results, masterKey }: ResultState) {
   const allStudents = useAtomValue(allStudentsAtom);
   const navigate = useNavigate();
@@ -43,16 +46,11 @@ function ResultContent({ results, masterKey }: ResultState) {
 
   const studentMap = new Map(allStudents.map((s) => [s.id, s]));
 
-  // 保存形式を変えないよう、バッジは問題を作り直して求める
   // 吹き出しの開閉のたびに全問の候補を数え直さないようにする
-  const badges = useMemo(() => {
-    const questions = createQuestionSet(allStudents, masterKey, results.length);
-    return results.map((r, i) =>
-      getQuestionOutcome(r) === "correct"
-        ? getAnswerBadge(allStudents, questions[i], r.usedHintCount)
-        : null,
-    );
-  }, [allStudents, masterKey, results]);
+  const badges = useMemo(
+    () => getQuestionSetAnswerBadges(allStudents, masterKey, results),
+    [allStudents, masterKey, results],
+  );
 
   const totalQuestions = results.length;
   const { totalScore, correctCount, maxScore: maxPossibleScore } = summarizeResults(results);
@@ -89,7 +87,10 @@ function ResultContent({ results, masterKey }: ResultState) {
                         badge={badge}
                         placement={{
                           type: "tile",
-                          leftmost: { base: index % 3 === 0, sm: index % 5 === 0 },
+                          leftmost: {
+                            base: index % TILE_COLUMNS.base === 0,
+                            sm: index % TILE_COLUMNS.sm === 0,
+                          },
                         }}
                         open={openBadgeId === `tile-${index}`}
                         onToggle={() => toggleBadge(`tile-${index}`)}
@@ -138,34 +139,33 @@ function ResultContent({ results, masterKey }: ResultState) {
                           <div className="text-xs text-ba-ink-soft">{student?.school}</div>
                         </td>
                         <td className="py-3 pr-4">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${outcomeClass(outcome)}`}
-                          >
-                            {outcomeLabel(outcome)}
-                          </span>
+                          {/* 印は「どう正解したか」なので結果ラベルに付ける。点数の隣だと桁数で行ごとに位置がずれる。
+                              印（size-5）とラベルは同じ高さなので、印の有無で行の高さは変わらない */}
+                          <div className="flex items-center gap-1">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${outcomeClass(outcome)}`}
+                            >
+                              {outcomeLabel(outcome)}
+                            </span>
+                            {badge && (
+                              <AnswerBadgeMark
+                                badge={badge}
+                                placement={{ type: "inline" }}
+                                open={openBadgeId === `row-${index}`}
+                                onToggle={() => toggleBadge(`row-${index}`)}
+                              />
+                            )}
+                          </div>
                         </td>
                         <td className="py-3 pr-4 text-ba-ink-soft">
                           {hintCountLabel(r.usedHintCount)}
                         </td>
                         <td className="py-3 pr-4 text-ba-ink-soft">{r.userAnswer ?? "—"}</td>
-                        <td className="py-3">
-                          {/* 印の有無で点数とランクが動かないよう、印の枠は常に置く */}
-                          <div className="flex items-center">
-                            <span className="font-bold text-ba-navy tabular-nums">{r.score}点</span>
-                            <span className="ml-1 w-6 text-xs text-ba-ink-soft">
-                              {getScoreRank(r.score)}
-                            </span>
-                            <span className="inline-flex size-5 shrink-0">
-                              {badge && (
-                                <AnswerBadgeMark
-                                  badge={badge}
-                                  placement={{ type: "inline" }}
-                                  open={openBadgeId === `row-${index}`}
-                                  onToggle={() => toggleBadge(`row-${index}`)}
-                                />
-                              )}
-                            </span>
-                          </div>
+                        <td className="py-3 text-ba-navy">
+                          <span className="font-bold tabular-nums">{r.score}点</span>
+                          <span className="ml-1 text-xs text-ba-ink-soft">
+                            {getScoreRank(r.score)}
+                          </span>
                         </td>
                       </tr>
                     );
@@ -183,11 +183,22 @@ function ResultContent({ results, masterKey }: ResultState) {
                   <div key={index} className="border border-ba-border rounded-lg p-3">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs text-ba-ink-soft">Q{index + 1}</span>
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${outcomeClass(outcome)}`}
-                      >
-                        {outcomeLabel(outcome)}
-                      </span>
+                      <div className="flex items-center gap-1">
+                        {/* ラベルを右端に固定したまま、その左に印を置く */}
+                        {badge && (
+                          <AnswerBadgeMark
+                            badge={badge}
+                            placement={{ type: "inline" }}
+                            open={openBadgeId === `card-${index}`}
+                            onToggle={() => toggleBadge(`card-${index}`)}
+                          />
+                        )}
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${outcomeClass(outcome)}`}
+                        >
+                          {outcomeLabel(outcome)}
+                        </span>
+                      </div>
                     </div>
                     <div className="font-medium text-sm mb-2 text-ba-navy">
                       {student?.fullName ?? r.studentId}
@@ -199,19 +210,9 @@ function ResultContent({ results, masterKey }: ResultState) {
                       <dt className="text-ba-ink-soft">あなたの回答</dt>
                       <dd className="text-ba-navy">{r.userAnswer ?? "—"}</dd>
                       <dt className="text-ba-ink-soft">得点</dt>
-                      <dd className="flex items-center text-ba-navy">
-                        <span className="font-bold tabular-nums">{r.score}点</span>
-                        <span className="ml-1 w-6 text-ba-ink-soft">{getScoreRank(r.score)}</span>
-                        <span className="inline-flex size-5 shrink-0">
-                          {badge && (
-                            <AnswerBadgeMark
-                              badge={badge}
-                              placement={{ type: "inline" }}
-                              open={openBadgeId === `card-${index}`}
-                              onToggle={() => toggleBadge(`card-${index}`)}
-                            />
-                          )}
-                        </span>
+                      <dd className="text-ba-navy">
+                        <span className="font-bold tabular-nums">{r.score}点</span>{" "}
+                        <span className="text-ba-ink-soft">{getScoreRank(r.score)}</span>
                       </dd>
                     </dl>
                   </div>

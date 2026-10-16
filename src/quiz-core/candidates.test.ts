@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { getAnswerBadge, getCandidateCounts, getIdentifyingHintIndex } from "./candidates";
-import type { Hint, QuizQuestion, Student } from "./types";
+import {
+  getAnswerBadge,
+  getCandidateCounts,
+  getIdentifyingHintIndex,
+  getQuestionSetAnswerBadges,
+} from "./candidates";
+import { createQuestionSet } from "./quiz";
+import type { Hint, QuestionResult, QuizQuestion, Student } from "./types";
 
 const makeStudent = (id: string, overrides: Partial<Student> = {}): Student => ({
   id,
@@ -62,50 +68,96 @@ describe("getIdentifyingHintIndex", () => {
   });
 });
 
+const correctWith = (usedHintCount: number): QuestionResult => ({
+  studentId: "a",
+  usedHintCount,
+  correct: true,
+  userAnswer: "a",
+  score: 11 - usedHintCount,
+});
+
 describe("getAnswerBadge", () => {
-  it("候補が2人以上残っている段階では lucky と候補数を返す", () => {
-    expect(getAnswerBadge(students, makeQuestion(), 1)).toEqual({
-      kind: "lucky",
+  it("候補が2人以上残っている段階で正解したら brilliant と候補数を返す", () => {
+    expect(getAnswerBadge(students, makeQuestion(), correctWith(1))).toEqual({
+      kind: "brilliant",
       candidateCount: 2,
     });
-    expect(getAnswerBadge(students, makeQuestion(), 2)).toEqual({
-      kind: "lucky",
+    expect(getAnswerBadge(students, makeQuestion(), correctWith(2))).toEqual({
+      kind: "brilliant",
       candidateCount: 2,
     });
   });
 
   it("初めて1人になった枚数なら perfect", () => {
-    expect(getAnswerBadge(students, makeQuestion(), 3)).toEqual({
-      kind: "perfect",
-      candidateCount: 1,
-    });
+    expect(getAnswerBadge(students, makeQuestion(), correctWith(3))).toEqual({ kind: "perfect" });
   });
 
   it("1枚目で1人になる場合も perfect", () => {
-    expect(getAnswerBadge([a, c], makeQuestion(), 1)).toEqual({
-      kind: "perfect",
-      candidateCount: 1,
-    });
+    expect(getAnswerBadge([a, c], makeQuestion(), correctWith(1))).toEqual({ kind: "perfect" });
   });
 
   it("1人になった後のヒントでは null", () => {
-    expect(getAnswerBadge([a, c], makeQuestion(), 2)).toBeNull();
-    expect(getAnswerBadge([a, c], makeQuestion(), 3)).toBeNull();
+    expect(getAnswerBadge([a, c], makeQuestion(), correctWith(2))).toBeNull();
+    expect(getAnswerBadge([a, c], makeQuestion(), correctWith(3))).toBeNull();
   });
 
   it("ヒントで1人に決まった後、立ち絵まで開いて正解したら null", () => {
-    expect(getAnswerBadge(students, makeQuestion(), 4)).toBeNull();
+    expect(getAnswerBadge(students, makeQuestion(), correctWith(4))).toBeNull();
   });
 
   it("ヒントでは1人に決まらないとき、立ち絵で正解すれば perfect", () => {
     const twin = makeStudent("twin");
-    expect(getAnswerBadge([a, twin], makeQuestion(), 3)).toEqual({
-      kind: "lucky",
+    expect(getAnswerBadge([a, twin], makeQuestion(), correctWith(3))).toEqual({
+      kind: "brilliant",
       candidateCount: 2,
     });
-    expect(getAnswerBadge([a, twin], makeQuestion(), 4)).toEqual({
-      kind: "perfect",
-      candidateCount: 1,
-    });
+    expect(getAnswerBadge([a, twin], makeQuestion(), correctWith(4))).toEqual({ kind: "perfect" });
+  });
+
+  it("不正解とギブアップには付けない", () => {
+    const wrong = { ...correctWith(1), correct: false, userAnswer: "b", score: 0 };
+    const gaveUp = { ...wrong, userAnswer: null };
+    expect(getAnswerBadge(students, makeQuestion(), wrong)).toBeNull();
+    expect(getAnswerBadge(students, makeQuestion(), gaveUp)).toBeNull();
+  });
+});
+
+describe("getQuestionSetAnswerBadges", () => {
+  it("masterKey から作り直した問題で、結果ごとに印を求める", () => {
+    const pool = ["p", "q", "r"].map((id) =>
+      makeStudent(id, {
+        school: `学園${id}`,
+        club: `部活${id}`,
+        age: `${id}歳`,
+        birthday: `${id}月`,
+        height: `${id}cm`,
+        hobby: `趣味${id}`,
+        weaponName: `銃${id}`,
+        cv: `CV${id}`,
+      }),
+    );
+    const masterKey = { version: 2, baseDate: "2026-05-01", seed: 42 };
+    const questions = createQuestionSet(pool, masterKey, 2);
+    // どのヒントも生徒ごとに違うので、シャッフルの順によらず1枚目で1人に決まる
+    const results: QuestionResult[] = [
+      {
+        studentId: questions[0].student.id,
+        usedHintCount: 1,
+        correct: true,
+        userAnswer: "x",
+        score: 10,
+      },
+      {
+        studentId: questions[1].student.id,
+        usedHintCount: 2,
+        correct: true,
+        userAnswer: "y",
+        score: 9,
+      },
+    ];
+    expect(getQuestionSetAnswerBadges(pool, masterKey, results)).toEqual([
+      { kind: "perfect" },
+      null,
+    ]);
   });
 });

@@ -1,17 +1,5 @@
-import { Lightbulb, Locate } from "lucide-react";
 import type { AnswerBadge } from "../../quiz-core";
-
-// 説明は行ごとに持ち、行の中では折り返さない。幅に任せて折り返すと文の途中で切れて読みにくいため
-const BADGE_COPY: Record<
-  AnswerBadge["kind"],
-  (badge: AnswerBadge) => { title: string; lines: string[] }
-> = {
-  perfect: () => ({ title: "Perfect", lines: ["最少のヒント数で正解！", "かんぺき～"] }),
-  lucky: ({ candidateCount }) => ({
-    title: "Lucky",
-    lines: [`候補がまだ${candidateCount}人いるうちに正解！`],
-  }),
-};
+import { getAnswerBadgeCopy } from "./answerBadgeCopy";
 
 // 吹き出しは基本的に左へ伸ばし、右端を印の置き場所の右端に揃える。
 // タイルの左端の列だけは左へ伸ばすと画面から出るので、右へ伸ばす。列数は画面幅で変わるため sm 以上を別に持つ
@@ -41,12 +29,11 @@ interface AnswerBadgeMarkProps {
 }
 
 function AnswerBadgeMark({ badge, placement, open, onToggle }: AnswerBadgeMarkProps) {
-  const { title, lines } = BADGE_COPY[badge.kind](badge);
+  const { title, lines, Icon } = getAnswerBadgeCopy(badge);
   const sides = bubbleSide(placement);
   const bubbleClass = sides.map((side) => side.bubble).join(" ");
   const tailClass = sides.map((side) => side.tail).join(" ");
   const markClass = placement.type === "tile" ? "absolute top-1.5 right-1.5" : "relative";
-  const Icon = badge.kind === "perfect" ? Locate : Lightbulb;
 
   return (
     <span className={`group inline-flex size-5 items-center justify-center ${markClass}`}>

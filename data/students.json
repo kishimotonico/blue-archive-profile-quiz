@@ -3648,5 +3648,55 @@
       "portrait": "images/portrait/rana.png"
     },
     "availableFrom": "2026-10-29"
+  },
+  "manami": {
+    "profile": {
+      "fullName": "雲類鷲マナミ",
+      "name": "マナミ",
+      "school": "ワイルドハント芸術学院",
+      "grade": "3年生",
+      "club": "芸術評議会",
+      "age": "17歳",
+      "birthday": "6月19日",
+      "height": "163cm",
+      "hobby": "美術品収集",
+      "weaponName": "ロートバルト",
+      "cv": "内田真礼",
+      "skills": {
+        "ex": "感覚の芸術",
+        "normal": "黒鳥の羽ばたき",
+        "passive": "評議会長の審美眼",
+        "sub": "気高き黒鳥"
+      }
+    },
+    "images": {
+      "portrait": "images/portrait/manami.png"
+    },
+    "availableFrom": "2026-11-29"
+  },
+  "urara": {
+    "profile": {
+      "fullName": "雲林院ウララ",
+      "name": "ウララ",
+      "school": "ワイルドハント芸術学院",
+      "grade": "2年生",
+      "club": "芸術評議会",
+      "age": "16歳",
+      "birthday": "7月28日",
+      "height": "158cm",
+      "hobby": "台本収集",
+      "weaponName": "ドラマツルギー",
+      "cv": "大葵梨央",
+      "skills": {
+        "ex": "輝く舞台へ",
+        "normal": "バラの加護",
+        "passive": "本当の気持ち",
+        "sub": "秘密の花園"
+      }
+    },
+    "images": {
+      "portrait": "images/portrait/urara.png"
+    },
+    "availableFrom": "2026-11-29"
   }
 }

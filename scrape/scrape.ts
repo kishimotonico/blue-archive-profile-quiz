@@ -69,9 +69,18 @@ function parseSchoolAndGrade(schoolRaw: string | null): Pick<StudentData, 'schoo
 }
 
 async function downloadImage(url: string, filepath: string): Promise<void> {
-  const response = await fetch(url);
+  // img src は誰でも編集できる Wiki 由来で、取得物はそのまま公開 R2 に上がる。
+  // 外部や内部ネットワークを取りに行かせないよう、Wiki 自身の画像だけに限る
+  if (new URL(url).origin !== new URL(BASE_URL).origin) {
+    throw new Error(`Refused to download image from outside the wiki: ${url}`);
+  }
+  const response = await fetch(url, { redirect: 'error' });
   if (!response.ok) {
     throw new Error(`Failed to download image: ${response.status}`);
+  }
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.startsWith('image/')) {
+    throw new Error(`Downloaded file is not an image: ${contentType}`);
   }
   const buffer = await response.arrayBuffer();
   writeFileSync(filepath, Buffer.from(buffer));

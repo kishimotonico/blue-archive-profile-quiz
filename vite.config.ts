@@ -2,7 +2,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { createReadStream, statSync } from "node:fs";
-import { join, extname } from "node:path";
+import { resolve, extname, sep } from "node:path";
 
 const MIME: Record<string, string> = {
   png: "image/png",
@@ -21,8 +21,21 @@ export default defineConfig({
       // 本番は VITE_IMAGE_BASE_URL (Cloudflare R2) を使うためビルドには影響しない。
       name: "local-images",
       configureServer(server) {
+        const imageRoot = resolve(process.cwd(), "data/images");
         server.middlewares.use("/images", (req, res, next) => {
-          const filePath = join(process.cwd(), "data/images", req.url ?? "/");
+          // 開発サーバーは portless 経由で LAN からも届くので、".." で data/images の外を読ませない
+          let filePath: string;
+          try {
+            const { pathname } = new URL(req.url ?? "/", "http://localhost");
+            filePath = resolve(imageRoot, `.${decodeURIComponent(pathname)}`);
+          } catch {
+            next();
+            return;
+          }
+          if (!filePath.startsWith(imageRoot + sep)) {
+            next();
+            return;
+          }
           try {
             if (statSync(filePath).isFile()) {
               const ext = extname(filePath).slice(1).toLowerCase();

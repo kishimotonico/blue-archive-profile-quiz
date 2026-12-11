@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { useAnswerBadge } from "../../hooks/useAnswerBadge";
+import { useIdentifyingHintIndex } from "../../hooks/useIdentifyingHintIndex";
 import { useIsDesktop } from "../../hooks/useIsDesktop";
 import type { RoundState, SubmitOutcome } from "../../quiz-core";
 import DesktopQuizLayout from "./DesktopQuizLayout";
@@ -30,6 +32,8 @@ function QuizBody({
   focusHintOnStart,
 }: QuizBodyProps) {
   const isDesktop = useIsDesktop();
+  const identifyingHintIndex = useIdentifyingHintIndex(round);
+  const answerBadge = useAnswerBadge(round);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<AnswerFeedbackError | null>(null);
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -99,6 +103,8 @@ function QuizBody({
     actions: { reveal: actions.reveal, giveUp: handleGiveUp },
     answer,
     afterAnswer,
+    identifyingHintIndex,
+    answerBadge,
     justAnswered: answeredInThisView,
     focusHintOnStart,
     primaryButtonRef,

@@ -19,6 +19,14 @@ export type { StudentEntry } from "./students";
 export { createQuestion, createQuestionSet } from "./quiz";
 
 export {
+  getAnswerBadge,
+  getCandidateCounts,
+  getIdentifyingHintIndex,
+  getQuestionSetAnswerBadges,
+} from "./candidates";
+export type { AnswerBadge } from "./candidates";
+
+export {
   getDailyDate,
   getTimeUntilNextReset,
   formatTimeUntilNextReset,

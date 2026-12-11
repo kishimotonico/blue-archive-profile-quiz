@@ -142,6 +142,9 @@ describe("useRegularQuiz - 10問目の next", () => {
     );
     const [, navArgs] = mockNavigate.mock.calls[0];
     expect(navArgs.state.results).toHaveLength(10);
+    expect(navArgs.state.masterKey).toEqual(
+      expect.objectContaining({ version: expect.any(Number) }),
+    );
     expect(sessionStorage.getItem(REGULAR_QUIZ_PROGRESS_KEY)).toBeNull();
   });
 });

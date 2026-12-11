@@ -1,3 +1,4 @@
+import { LocateFixed } from "lucide-react";
 import type { Ref } from "react";
 import type { Hint } from "../../quiz-core";
 
@@ -7,6 +8,11 @@ interface HintCardProps {
   justRevealed?: boolean;
   /** 回答後に開いたヒント。値は出すが、面は自分で開いたカード（白）と区別して未開示のまま */
   revealedAfterAnswer?: boolean;
+  /**
+   * 回答後に、このヒントで答えが決まったことを透かしで示す。未指定は印なし。
+   * "focus" はピント合わせの動きで出す（その画面で回答した直後だけ）。"fade" は値と同じフェードで出し、再表示では動かさない
+   */
+  identifyMark?: "focus" | "fade";
   className?: string;
   /** 呼び出し側が scrollIntoView するために渡す */
   ref?: Ref<HTMLDivElement>;
@@ -17,6 +23,7 @@ function HintCard({
   revealed,
   justRevealed = false,
   revealedAfterAnswer = false,
+  identifyMark,
   className = "",
   ref,
 }: HintCardProps) {
@@ -41,6 +48,21 @@ function HintCard({
         {revealed ? hint.value : "\u3000"}
         {revealedAfterAnswer && <span className="sr-only">（回答後に開示）</span>}
       </span>
+      {/* 値に重なっても読めるよう薄くしている。動かさないときは値と同じフェードで出す */}
+      {identifyMark && (
+        <>
+          <LocateFixed
+            aria-hidden
+            strokeWidth={1.75}
+            className={`pointer-events-none absolute -right-1.5 -bottom-2.5 size-16 text-ba-blue opacity-[0.16] ${
+              identifyMark === "focus"
+                ? "ba-lock-focus"
+                : "transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0"
+            }`}
+          />
+          <span className="sr-only">このヒントで答えが決まる</span>
+        </>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from "react";
-import type { RoundState, SubmitOutcome } from "../../quiz-core";
+import type { AnswerBadge, RoundState, SubmitOutcome } from "../../quiz-core";
 
 /** submit はページから QuizBody までで使い、各レイアウトへは渡さない */
 export interface QuizActions {
@@ -37,6 +37,10 @@ export interface QuizLayoutProps {
   actions: Pick<QuizActions, "reveal" | "giveUp">;
   answer: AnswerDraft;
   afterAnswer: AfterAnswer;
+  /** 回答後に答えが決まったヒントの index。回答前は null */
+  identifyingHintIndex: number | null;
+  /** 回答後の正解の仕方の印。印がなければ null */
+  answerBadge: AnswerBadge | null;
   /** この画面で今回答したとき true。結果の演出を一度だけ出す。完了済みの再表示や途中復元では false */
   justAnswered: boolean;
   /** 問題の開始時に開示/諦めボタンへフォーカスするか。最初の問題では false */

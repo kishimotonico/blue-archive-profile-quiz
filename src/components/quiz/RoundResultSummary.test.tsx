@@ -37,6 +37,24 @@ const gaveUpRound: RoundState = {
   result: { ...round.result, correct: false, userAnswer: null, score: 0 },
 };
 
+describe("RoundResultSummary - 正解の仕方の印", () => {
+  it("answerBadge があれば「正解！」の隣にチップを出す", () => {
+    const { getByText } = render(
+      <RoundResultSummary round={round} answerBadge={{ kind: "perfect" }} />,
+    );
+
+    expect(getByText("Perfect")).toBeTruthy();
+    expect(getByText("正解！").className).toContain("truncate");
+  });
+
+  it("answerBadge が無ければ出さない", () => {
+    const { queryByText } = render(<RoundResultSummary round={round} />);
+
+    expect(queryByText("Perfect")).toBeNull();
+    expect(queryByText("Brilliant")).toBeNull();
+  });
+});
+
 describe("RoundResultSummary - 回答した瞬間の演出", () => {
   it("今回答して正解したときだけ波紋の要素を描画し、判定にポップのクラスを付ける", () => {
     const { container, getByText } = render(<RoundResultSummary round={round} justAnswered />);

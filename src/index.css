@@ -84,6 +84,24 @@ body {
     animation: ba-reveal-answer 0.4s ease-out 0.3s both;
   }
 
+  /* 外の円と線が寄ってから中心の点が入る2段階で、答えが決まったことを示す。
+     薄い透かしなので濃くするのはピントが合う間だけで、最後は HintCard の素の opacity（0.16）に戻す。
+     lucide の LocateFixed が外の円 → 中心の点の順に circle を描く前提で、:first-of-type / :last-of-type で選ぶ */
+  .ba-lock-focus {
+    animation: ba-lock-glow 1s ease-out 0.35s both;
+  }
+  .ba-lock-focus :is(line, circle) {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  .ba-lock-focus line,
+  .ba-lock-focus circle:first-of-type {
+    animation: ba-lock-gather 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+  }
+  .ba-lock-focus circle:last-of-type {
+    animation: ba-lock-dot 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) 0.8s both;
+  }
+
   .ba-shine {
     position: relative;
     overflow: hidden;
@@ -139,6 +157,39 @@ body {
   }
 }
 
+@keyframes ba-lock-glow {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0.16;
+  }
+}
+
+@keyframes ba-lock-gather {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ba-lock-dot {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes ba-shine-sweep {
   from {
     left: -60%;
@@ -163,7 +214,9 @@ body {
   }
 
   .ba-pop,
-  .ba-reveal-answer {
+  .ba-reveal-answer,
+  .ba-lock-focus,
+  .ba-lock-focus * {
     animation: none;
   }
 }

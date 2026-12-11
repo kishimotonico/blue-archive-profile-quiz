@@ -16,6 +16,8 @@ function DesktopQuizLayout({
   actions,
   answer,
   afterAnswer,
+  identifyingHintIndex,
+  answerBadge,
   justAnswered,
   focusHintOnStart,
   primaryButtonRef,
@@ -61,6 +63,8 @@ function DesktopQuizLayout({
             playerRevealedCount={getPlayerRevealedHintCount(round)}
             animateReveal={round.status === "playing"}
             layout="desktop"
+            identifyingIndex={identifyingHintIndex}
+            animateIdentifying={justAnswered}
             justRevealedRef={justRevealedHintRef}
           />
         </div>
@@ -79,7 +83,11 @@ function DesktopQuizLayout({
           <div
             className={`col-start-1 row-start-1 flex min-w-0 flex-col justify-center ${answered ? "" : "invisible"}`}
           >
-            <RoundResultSummary round={round} justAnswered={justAnswered} />
+            <RoundResultSummary
+              round={round}
+              justAnswered={justAnswered}
+              answerBadge={answerBadge}
+            />
             <div className="mt-3 w-full">
               <Button
                 ref={primaryButtonRef}

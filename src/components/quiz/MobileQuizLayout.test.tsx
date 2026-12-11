@@ -7,6 +7,12 @@ import { roundReducer } from "../../quiz-core";
 import type { Hint, QuestionResult, QuizQuestion, RoundState, Student } from "../../quiz-core";
 import type { AfterAnswer, AnswerDraft } from "./quizLayoutTypes";
 
+// 特定マークの計算に生徒一覧が要る。同期で解決する atom にして Suspense を不要にする
+vi.mock("../../store/students", async () => {
+  const { atom } = await import("jotai");
+  return { allStudentsAtom: atom([]) };
+});
+
 // jsdomにはscrollIntoViewが無いため、展開時の立ち絵スクロールをスタブする
 Element.prototype.scrollIntoView = vi.fn();
 
@@ -72,6 +78,8 @@ function renderLayout(
       actions={{ reveal: vi.fn(), giveUp: vi.fn() }}
       answer={options.answer ?? noopAnswer}
       afterAnswer={afterAnswer}
+      identifyingHintIndex={null}
+      answerBadge={null}
       justAnswered={false}
       focusHintOnStart
       primaryButtonRef={primaryButtonRef}
@@ -97,6 +105,8 @@ function renderStatefulLayout(initialRound: RoundState, afterAnswer: AfterAnswer
         }}
         answer={noopAnswer}
         afterAnswer={afterAnswer}
+        identifyingHintIndex={null}
+        answerBadge={null}
         justAnswered={false}
         focusHintOnStart
         primaryButtonRef={primaryButtonRef}

@@ -1,10 +1,12 @@
 import {
   getQuestionOutcome,
   getRoundView,
+  type AnswerBadge,
   type QuestionOutcome,
   type RoundState,
 } from "../../quiz-core";
 import HaloRingGauge from "../common/HaloRingGauge";
+import AnswerBadgeChip from "./AnswerBadgeChip";
 
 const OUTCOME_LABEL: Record<QuestionOutcome, { text: string; className: string }> = {
   correct: { text: "正解！", className: "text-ba-correct" },
@@ -16,11 +18,17 @@ interface RoundResultSummaryProps {
   round: RoundState;
   /** この画面で今回答したか。true のときだけ結果に応じた演出を出す */
   justAnswered?: boolean;
+  /** 正解の仕方の印。「正解！」の右に添える */
+  answerBadge?: AnswerBadge | null;
 }
 
 // 回答後の面は回答前から mount されているため、playing 中は score=0 のリングと空の文言で描画する。
 // answered になった瞬間にリングが transition で伸びる
-function RoundResultSummary({ round, justAnswered = false }: RoundResultSummaryProps) {
+function RoundResultSummary({
+  round,
+  justAnswered = false,
+  answerBadge = null,
+}: RoundResultSummaryProps) {
   const { student, score } = getRoundView(round);
   const outcome = round.status === "answered" ? getQuestionOutcome(round.result) : null;
   const label = outcome && OUTCOME_LABEL[outcome];
@@ -52,13 +60,16 @@ function RoundResultSummary({ round, justAnswered = false }: RoundResultSummaryP
         )}
       </HaloRingGauge>
       <div className="flex min-w-0 flex-col">
-        <span
-          className={`truncate font-display text-xl font-black leading-7 ${label?.className ?? ""} ${
-            celebrate ? "ba-pop" : ""
-          }`}
-        >
-          {label?.text}
-        </span>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            className={`min-w-0 truncate font-display text-xl font-black leading-7 ${label?.className ?? ""} ${
+              celebrate ? "ba-pop" : ""
+            }`}
+          >
+            {label?.text}
+          </span>
+          {answerBadge && <AnswerBadgeChip badge={answerBadge} />}
+        </div>
         <span
           data-reveal-answer={revealAnswer || undefined}
           className={`truncate text-sm leading-5 text-ba-navy ${revealAnswer ? "ba-reveal-answer" : ""}`}

@@ -10,6 +10,12 @@ import type { AfterAnswer, AnswerDraft } from "./quizLayoutTypes";
 // jsdomにはscrollIntoViewが無いため、開示時のヒントカードへのスクロールをスタブする
 Element.prototype.scrollIntoView = vi.fn();
 
+// 特定マークの計算に生徒一覧が要る。同期で解決する atom にして Suspense を不要にする
+vi.mock("../../store/students", async () => {
+  const { atom } = await import("jotai");
+  return { allStudentsAtom: atom([]) };
+});
+
 vi.mock("./portraitImageUrl", () => ({
   getPortraitImageUrl: vi.fn().mockReturnValue("about:blank"),
   NO_IMAGE_URL: "about:blank",
@@ -73,6 +79,8 @@ function renderLayout(round: RoundState, afterAnswer: AfterAnswer) {
       actions={{ reveal: vi.fn(), giveUp: vi.fn() }}
       answer={noopAnswer}
       afterAnswer={afterAnswer}
+      identifyingHintIndex={null}
+      answerBadge={null}
       justAnswered={false}
       focusHintOnStart
       primaryButtonRef={primaryButtonRef}
@@ -98,6 +106,8 @@ function renderStatefulLayout(initialRound: RoundState, afterAnswer: AfterAnswer
         }}
         answer={noopAnswer}
         afterAnswer={afterAnswer}
+        identifyingHintIndex={null}
+        answerBadge={null}
         justAnswered={false}
         focusHintOnStart
         primaryButtonRef={primaryButtonRef}

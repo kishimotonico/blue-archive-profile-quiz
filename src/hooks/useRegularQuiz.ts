@@ -103,7 +103,10 @@ export function useRegularQuiz() {
     const nextState = regularSessionReducer(state, { type: "next" });
     if (nextState.status === "finished") {
       clearRegularQuizProgress();
-      navigate("/result", { state: { results: nextState.session.results }, replace: true });
+      navigate("/result", {
+        state: { results: nextState.session.results, masterKey: nextState.session.masterKey },
+        replace: true,
+      });
     }
     dispatch({ type: "next" });
   };

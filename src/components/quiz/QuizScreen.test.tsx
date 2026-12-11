@@ -21,6 +21,12 @@ vi.mock("../../hooks/useIsDesktop", () => ({
   useIsDesktop: isDesktopMock,
 }));
 
+// 特定マークの計算に生徒一覧が要る。同期で解決する atom にして Suspense を不要にする
+vi.mock("../../store/students", async () => {
+  const { atom } = await import("jotai");
+  return { allStudentsAtom: atom([]) };
+});
+
 vi.mock("./portraitImageUrl", () => ({
   getPortraitImageUrl: vi.fn().mockReturnValue("about:blank"),
   NO_IMAGE_URL: "about:blank",

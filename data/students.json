@@ -3698,5 +3698,55 @@
       "portrait": "images/portrait/urara.png"
     },
     "availableFrom": "2026-11-29"
+  },
+  "ikumi": {
+    "profile": {
+      "fullName": "肥田イクミ",
+      "name": "イクミ",
+      "school": "トリニティ総合学園",
+      "grade": "3年生",
+      "club": "園芸部",
+      "age": "17歳",
+      "birthday": "5月4日",
+      "height": "186cm",
+      "hobby": "植物のお手入れ、焼き肉店めぐり",
+      "weaponName": "メリー",
+      "cv": "山根綺",
+      "skills": {
+        "ex": "いかがでしょうかぁ？",
+        "normal": "ニコライさん、お願いします♪",
+        "passive": "すくすく",
+        "sub": "弾は暴力の種、ですよぉ"
+      }
+    },
+    "images": {
+      "portrait": "images/portrait/ikumi.png"
+    },
+    "availableFrom": "2026-12-24"
+  },
+  "mami": {
+    "profile": {
+      "fullName": "真壁マミ",
+      "name": "マミ",
+      "school": "トリニティ総合学園",
+      "grade": "2年生",
+      "club": "園芸部",
+      "age": "16歳",
+      "birthday": "10月28日",
+      "height": "157cm",
+      "hobby": "節約、疑ってかかること",
+      "weaponName": "対処困難",
+      "cv": "宮松芽叶",
+      "skills": {
+        "ex": "は、やんの？",
+        "normal": "ちゃんと掃除しなよ",
+        "passive": "真壁マミ流",
+        "sub": "ムダ遣い厳禁"
+      }
+    },
+    "images": {
+      "portrait": "images/portrait/mami.png"
+    },
+    "availableFrom": "2026-12-24"
   }
 }
